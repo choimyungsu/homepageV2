@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/public-fragments :: head('문의게시판')}"></head>
+<body>
+
+<header th:replace="~{fragments/public-fragments :: header('CONTACT')}"></header>
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <div class="crumbs">HOME <i class="fa-solid fa-angle-right"></i> 문의하기</div>
+            <h1>문의게시판</h1>
+            <p>궁금한 점을 남겨주시면 빠르게 답변드리겠습니다.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:18px">
+                <a th:href="@{/inquiry/new}" class="btn btn-primary"><i class="fa-solid fa-pen"></i> 문의 작성</a>
+            </div>
+
+            <div class="post-list">
+                <a th:each="q, st : ${inquiries}" th:href="@{/inquiry/{id}(id=${q.id})}" class="post-row">
+                    <span class="num" th:text="${st.index + 1}">1</span>
+                    <span class="title">
+                        <i class="fa-solid fa-lock lock-icon" th:if="${q.secret}"></i>
+                        <span th:text="${q.title}">제목</span>
+                        <span class="badge-soft" style="margin-left:8px" th:if="${q.answered}">답변완료</span>
+                    </span>
+                    <span class="meta" th:text="${q.name}">작성자</span>
+                    <span class="meta" th:text="${#temporals.format(q.createdAt, 'yyyy.MM.dd')}">날짜</span>
+                </a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(inquiries)}" class="text-center" style="padding:60px 0;color:var(--muted)">
+                <i class="fa-solid fa-comments" style="font-size:2.6rem;margin-bottom:14px;color:var(--line)"></i>
+                <p>등록된 문의가 없습니다. 첫 문의를 남겨보세요.</p>
+            </div>
+
+            <div class="pagination" th:if="${totalPages > 1}">
+                <a th:href="@{/inquiry(page=${page - 1})}" th:if="${page > 1}"><i class="fa-solid fa-chevron-left"></i></a>
+                <th:block th:each="i : ${#numbers.sequence(1, totalPages)}">
+                    <span th:if="${i == page}" class="current" th:text="${i}">1</span>
+                    <a th:if="${i != page}" th:href="@{/inquiry(page=${i})}" th:text="${i}">1</a>
+                </th:block>
+                <a th:href="@{/inquiry(page=${page + 1})}" th:if="${page < totalPages}"><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/public-fragments :: footer}"></footer>
+<div th:replace="~{fragments/public-fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/public-fragments :: head('블로그')}"></head>
+<body>
+
+<header th:replace="~{fragments/public-fragments :: header('BLOG')}"></header>
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <div class="crumbs">HOME <i class="fa-solid fa-angle-right"></i> 블로그</div>
+            <h1>인사이트 &amp; 매거진</h1>
+            <p>보안 트렌드와 IT 인사이트를 전해드립니다.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <form th:action="@{/blog}" method="get" class="search-bar">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+
+            <div class="filter-tabs" th:if="${!#lists.isEmpty(allTags)}">
+                <a th:href="@{/blog}" th:classappend="${#strings.isEmpty(keyword)} ? 'active' : ''">전체</a>
+                <a th:each="t : ${allTags}" th:href="@{/blog(tag=${t})}" th:classappend="${keyword == t} ? 'active' : ''" th:text="${t}">태그</a>
+            </div>
+
+            <div class="blog-grid" th:if="${!#lists.isEmpty(posts)}">
+                <a th:each="p, st : ${posts}" th:href="@{/blog/{slug}(slug=${p.slug})}"
+                   class="blog-card reveal" th:style="|transition-delay:${st.index * 50}ms|">
+                    <div class="thumb">
+                        <img th:if="${p.thumbnail != null and !p.thumbnail.isEmpty()}" th:src="${p.thumbnail}" th:alt="${p.title}">
+                        <i th:if="${p.thumbnail == null or p.thumbnail.isEmpty()}" class="fa-solid fa-newspaper" style="font-size:2rem;color:var(--primary);display:grid;place-items:center;height:100%"></i>
+                    </div>
+                    <div class="body">
+                        <div class="tags">
+                            <span class="tag" th:each="t : ${#strings.arraySplit(p.tags ?: '', ',')}" th:if="${!#strings.isEmpty(t)}" th:text="${#strings.trim(t)}">태그</span>
+                        </div>
+                        <h3 th:text="${p.title}">제목</h3>
+                        <p th:text="${p.excerpt}">요약</p>
+                        <div class="meta">
+                            <span th:text="${p.author}">작성자</span>
+                            <span th:text="${#temporals.format(p.createdAt, 'yyyy.MM.dd')}">날짜</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(posts)}" class="text-center" style="padding:60px 0;color:var(--muted)">
+                <i class="fa-solid fa-newspaper" style="font-size:2.6rem;margin-bottom:14px;color:var(--line)"></i>
+                <p>등록된 글이 없습니다.</p>
+            </div>
+
+            <div class="pagination" th:if="${totalPages > 1}">
+                <a th:href="@{/blog(page=${page - 1}, keyword=${keyword})}" th:if="${page > 1}"><i class="fa-solid fa-chevron-left"></i></a>
+                <th:block th:each="i : ${#numbers.sequence(1, totalPages)}">
+                    <span th:if="${i == page}" class="current" th:text="${i}">1</span>
+                    <a th:if="${i != page}" th:href="@{/blog(page=${i}, keyword=${keyword})}" th:text="${i}">1</a>
+                </th:block>
+                <a th:href="@{/blog(page=${page + 1}, keyword=${keyword})}" th:if="${page < totalPages}"><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/public-fragments :: footer}"></footer>
+<div th:replace="~{fragments/public-fragments :: scripts}"></div>
+</body>
+</html>

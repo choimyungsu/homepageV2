@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-fragments :: head('브랜드 · 디자인')}"></head>
+<body>
+<div th:replace="~{fragments/admin-fragments :: shell('settings', '브랜드 · 디자인 설정', ~{::#adminContent})}">
+<div id="adminContent">
+
+    <div class="a-alert ok" th:if="${param.saved}"><i class="fa-solid fa-circle-check"></i> 설정이 저장되었습니다.</div>
+
+    <form th:action="@{/admin/settings}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+        <div class="a-grid a-grid-2" style="gap:22px">
+            <!-- 브랜드 -->
+            <div class="a-card">
+                <div class="a-card-head"><h2><i class="fa-solid fa-tag" style="color:#2563eb"></i> 브랜드</h2></div>
+                <div class="a-card-body">
+                    <div class="a-field">
+                        <label>회사명 / 사이트 이름</label>
+                        <input type="text" class="a-input" name="brand.name" th:value="${s['brand.name']}">
+                    </div>
+                    <div class="a-field">
+                        <label>로고 이미지 URL</label>
+                        <input type="text" class="a-input" name="brand.logo" th:value="${s['brand.logo']}" placeholder="/uploads/... (비우면 기본 마크 표시)">
+                        <div class="hint">이미지를 업로드하려면 콘텐츠 편집 화면의 업로드 버튼을 이용하세요.</div>
+                    </div>
+                    <div class="a-grid a-grid-2">
+                        <div class="a-field">
+                            <label>대표 브랜드 색상</label>
+                            <div class="color-row">
+                                <input type="color" th:value="${s['brand.primary_color']} ?: '#1d4ed8'" oninput="this.nextElementSibling.value=this.value">
+                                <input type="text" class="a-input" name="brand.primary_color" th:value="${s['brand.primary_color']} ?: '#1d4ed8'">
+                            </div>
+                        </div>
+                        <div class="a-field">
+                            <label>포인트 색상</label>
+                            <div class="color-row">
+                                <input type="color" th:value="${s['brand.accent_color']} ?: '#38bdf8'" oninput="this.nextElementSibling.value=this.value">
+                                <input type="text" class="a-input" name="brand.accent_color" th:value="${s['brand.accent_color']} ?: '#38bdf8'">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D 효과 -->
+            <div class="a-card">
+                <div class="a-card-head"><h2><i class="fa-solid fa-cube" style="color:#a855f7"></i> 3D · 인터랙션 효과</h2></div>
+                <div class="a-card-body">
+                    <div class="a-field">
+                        <label>3D 배경 효과 강도</label>
+                        <select class="a-select" name="effect.3d_intensity">
+                            <option value="off" th:selected="${s['effect.3d_intensity'] == 'off'}">끄기</option>
+                            <option value="weak" th:selected="${s['effect.3d_intensity'] == 'weak'}">약함</option>
+                            <option value="medium" th:selected="${s['effect.3d_intensity'] == 'medium'}">보통</option>
+                            <option value="strong" th:selected="${s['effect.3d_intensity'] == 'strong'}">강함</option>
+                        </select>
+                    </div>
+                    <div class="a-field">
+                        <label class="a-check">
+                            <input type="checkbox" name="effect.particles" value="on" th:checked="${s['effect.particles'] == 'on'}">
+                            <span>히어로 3D 파티클 배경 사용</span>
+                        </label>
+                    </div>
+                    <div class="a-field">
+                        <label class="a-check">
+                            <input type="checkbox" name="effect.tilt" value="on" th:checked="${s['effect.tilt'] == 'on'}">
+                            <span>카드 마우스 기울기(Tilt) 효과 사용</span>
+                        </label>
+                    </div>
+                    <div class="a-field">
+                        <label class="a-check">
+                            <input type="checkbox" name="effect.marquee" value="on" th:checked="${s['effect.marquee'] == 'on'}">
+                            <span>파트너 로고 마퀴(무한 롤링) 사용</span>
+                        </label>
+                    </div>
+                    <div class="a-field">
+                        <label class="a-check">
+                            <input type="checkbox" name="effect.cursor_glow" value="on" th:checked="${s['effect.cursor_glow'] == 'on'}">
+                            <span>마우스 포인터 글로우 효과 사용</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 히어로 -->
+        <div class="a-card" style="margin-top:22px">
+            <div class="a-card-head"><h2><i class="fa-solid fa-star" style="color:#f59e0b"></i> 히어로(첫 화면) 문구</h2></div>
+            <div class="a-card-body">
+                <div class="a-field">
+                    <label>상단 배지 문구</label>
+                    <input type="text" class="a-input" name="hero.badge" th:value="${s['hero.badge']}">
+                </div>
+                <div class="a-field">
+                    <label>메인 슬로건</label>
+                    <input type="text" class="a-input" name="hero.title" th:value="${s['hero.title']}">
+                </div>
+                <div class="a-field">
+                    <label>보조 문구 (줄바꿈 가능)</label>
+                    <textarea class="a-textarea" name="hero.subtitle" style="min-height:90px" th:text="${s['hero.subtitle']}"></textarea>
+                </div>
+                <div class="a-grid a-grid-2">
+                    <div class="a-field">
+                        <label>버튼 1 문구</label>
+                        <input type="text" class="a-input" name="hero.cta1_label" th:value="${s['hero.cta1_label']}">
+                    </div>
+                    <div class="a-field">
+                        <label>버튼 1 이동 주소</label>
+                        <input type="text" class="a-input" name="hero.cta1_url" th:value="${s['hero.cta1_url']}">
+                    </div>
+                    <div class="a-field">
+                        <label>버튼 2 문구</label>
+                        <input type="text" class="a-input" name="hero.cta2_label" th:value="${s['hero.cta2_label']}">
+                    </div>
+                    <div class="a-field">
+                        <label>버튼 2 이동 주소</label>
+                        <input type="text" class="a-input" name="hero.cta2_url" th:value="${s['hero.cta2_url']}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 회사 정보 -->
+        <div class="a-card" style="margin-top:22px">
+            <div class="a-card-head"><h2><i class="fa-solid fa-building" style="color:#10b981"></i> 회사 정보</h2></div>
+            <div class="a-card-body">
+                <div class="a-grid a-grid-3">
+                    <div class="a-field"><label>대표자</label><input type="text" class="a-input" name="company.ceo" th:value="${s['company.ceo']}"></div>
+                    <div class="a-field"><label>사업자등록번호</label><input type="text" class="a-input" name="company.biz_no" th:value="${s['company.biz_no']}"></div>
+                    <div class="a-field"><label>대표 전화</label><input type="text" class="a-input" name="company.tel" th:value="${s['company.tel']}"></div>
+                    <div class="a-field"><label>이메일</label><input type="text" class="a-input" name="company.email" th:value="${s['company.email']}"></div>
+                    <div class="a-field"><label>운영 시간</label><input type="text" class="a-input" name="company.hours" th:value="${s['company.hours']}"></div>
+                    <div class="a-field"><label>회사명</label><input type="text" class="a-input" name="company.name" th:value="${s['company.name']}"></div>
+                </div>
+                <div class="a-field"><label>주소</label><input type="text" class="a-input" name="company.address" th:value="${s['company.address']}"></div>
+                <div class="a-field"><label>교통편 안내</label><input type="text" class="a-input" name="company.transport" th:value="${s['company.transport']}"></div>
+                <div class="a-field"><label>기업 비전 한 줄</label><input type="text" class="a-input" name="company.vision" th:value="${s['company.vision']}"></div>
+                <div class="a-field"><label>CEO 인사말 제목</label><input type="text" class="a-input" name="company.greeting_title" th:value="${s['company.greeting_title']}"></div>
+                <div class="a-field">
+                    <label>CEO 인사말 본문 (HTML 허용)</label>
+                    <textarea class="a-textarea" name="company.greeting" style="min-height:160px" th:text="${s['company.greeting']}"></textarea>
+                </div>
+                <div class="a-field"><label>푸터 저작권 문구</label><input type="text" class="a-input" name="footer.copyright" th:value="${s['footer.copyright']}"></div>
+                <div class="a-field"><label>푸터 사업자 정보</label><input type="text" class="a-input" name="footer.biz_info" th:value="${s['footer.biz_info']}"></div>
+            </div>
+        </div>
+
+        <div style="margin-top:22px;display:flex;justify-content:flex-end">
+            <button type="submit" class="a-btn a-btn-primary" style="padding:13px 28px"><i class="fa-solid fa-floppy-disk"></i> 설정 저장하기</button>
+        </div>
+    </form>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${pageTitle} · ${brandName}|">기업 홈페이지</title>
+    <meta name="description" th:content="${site['hero.subtitle']}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <style th:text="':root{--primary:' + ${primaryColor} + ';--accent:' + ${accentColor} + ';}'"></style>
+    <link rel="icon" th:if="${site['brand.favicon'] != null and !site['brand.favicon'].isEmpty()}" th:href="${site['brand.favicon']}">
+</head>
+<body>
+
+<header th:fragment="header(activeNav)" id="siteHeader" class="site-header">
+    <div class="container">
+        <a th:href="@{/}" class="brand">
+            <img th:if="${site['brand.logo'] != null and !site['brand.logo'].isEmpty()}" th:src="${site['brand.logo']}" alt="로고">
+            <span th:if="${site['brand.logo'] == null or site['brand.logo'].isEmpty()}" class="brand-mark">J1</span>
+            <span th:text="${brandName}">기업명</span>
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <nav id="siteNav" class="site-nav" aria-label="주요 메뉴">
+            <a th:each="m : ${nav}"
+               th:href="${m.url}"
+               th:text="${m.label}"
+               th:classappend="${m.code == activeNav} ? 'active' : ''">메뉴</a>
+            <a th:href="@{/inquiry/new}" class="nav-cta" th:if="${activeNav != 'CONTACT'}">
+                <i class="fa-solid fa-paper-plane"></i> 문의하기
+            </a>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container">
+        <div class="top">
+            <div>
+                <div class="brand">
+                    <span class="brand-mark">J1</span>
+                    <span th:text="${brandName}">기업명</span>
+                </div>
+                <p th:text="${site['company.vision']}">비전 문구</p>
+                <p class="biz" th:text="${site['company.address']}">주소</p>
+            </div>
+            <div>
+                <h4>바로가기</h4>
+                <div class="footer-links">
+                    <a th:each="m : ${nav}" th:href="${m.url}" th:text="${m.label}">메뉴</a>
+                </div>
+            </div>
+            <div>
+                <h4>연락처</h4>
+                <p class="biz">
+                    <i class="fa-solid fa-phone"></i> <span th:text="${site['company.tel']}">02-0000-0000</span><br>
+                    <i class="fa-solid fa-envelope"></i> <span th:text="${site['company.email']}">contact@example.com</span><br>
+                    <i class="fa-solid fa-clock"></i> <span th:text="${site['company.hours']}">평일 09:00~18:00</span>
+                </p>
+            </div>
+        </div>
+        <div class="bottom">
+            <span th:text="${site['footer.copyright']}">© 2026</span>
+            <span th:text="${site['footer.biz_info']}">사업자정보</span>
+        </div>
+    </div>
+</footer>
+
+<div th:fragment="scripts">
+    <script th:src="@{/js/site.js}"></script>
+</div>
+
+</body>
+</html>

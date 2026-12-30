@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/public-fragments :: head('홈')}"></head>
+<body>
+
+<header th:replace="~{fragments/public-fragments :: header('HOME')}"></header>
+
+<main>
+    <!-- ==================================================== dynamic blocks -->
+    <th:block th:each="b : ${blocks}" th:switch="${b.code}">
+
+        <!-- ============================== HERO -->
+        <section th:case="'HERO'" class="hero" id="hero">
+            <canvas id="heroCanvas" class="hero-bg-canvas" aria-hidden="true"
+                    th:if="${site['effect.3d_intensity'] != 'off'}"></canvas>
+            <div class="container hero-inner">
+                <div class="hero-badge reveal">
+                    <span class="dot"></span>
+                    <span th:text="${site['hero.badge']}">SECURITY · SOLUTION · IT PARTNER</span>
+                </div>
+                <h1 class="reveal">
+                    <span th:text="${site['hero.title']}">기업의 내일을 설계하는 IT 파트너</span>
+                </h1>
+                <p class="lead reveal" th:text="${site['hero.subtitle']}">서브타이틀</p>
+                <div class="hero-actions reveal">
+                    <a th:href="${site['hero.cta1_url']}" class="btn btn-primary">
+                        <span th:text="${site['hero.cta1_label']}">솔루션 살펴보기</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a th:href="${site['hero.cta2_url']}" class="btn btn-ghost">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span th:text="${site['hero.cta2_label']}">회사소개서 다운로드</span>
+                    </a>
+                </div>
+            </div>
+            <div class="hero-scroll" aria-hidden="true">
+                <span>SCROLL</span>
+                <span class="line"></span>
+            </div>
+        </section>
+
+        <!-- ============================== HIGHLIGHT (services) -->
+        <section th:case="'HIGHLIGHT'" class="section section-soft" id="highlight">
+            <div class="container">
+                <div class="text-center reveal">
+                    <span class="eyebrow">OUR SOLUTIONS</span>
+                    <h2 class="section-title" th:text="${b.settings['title']} ?: '핵심 솔루션'">핵심 솔루션</h2>
+                    <p class="section-sub" th:text="${b.settings['subtitle']} ?: ''">부제목</p>
+                </div>
+                <div class="grid grid-3">
+                    <a th:each="s, st : ${highlightServices}"
+                       th:href="@{/services/{slug}(slug=${s.slug})}"
+                       class="tilt-card reveal"
+                       data-tilt="8"
+                       th:style="|transition-delay:${st.index * 60}ms|">
+                        <div class="service-thumb">
+                            <img th:if="${s.thumbnail != null and !s.thumbnail.isEmpty()}" th:src="${s.thumbnail}" th:alt="${s.title}">
+                            <i th:if="${s.thumbnail == null or s.thumbnail.isEmpty()}" class="fa-solid fa-cube" style="font-size:2.4rem;color:var(--primary)"></i>
+                        </div>
+                        <span class="category-badge" th:text="${s.categoryName} ?: '솔루션'">카테고리</span>
+                        <h3 th:text="${s.title}">제목</h3>
+                        <p th:text="${s.summary}">요약</p>
+                        <span class="card-link">자세히 보기 <i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+                </div>
+                <div class="text-center" style="margin-top:40px">
+                    <a th:href="@{/services}" class="btn btn-outline">전체 솔루션 보기 <i class="fa-solid fa-chevron-right"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== MARQUEE -->
+        <section th:case="'MARQUEE'" class="section" id="partners" style="padding:64px 0">
+            <div class="container text-center reveal">
+                <span class="eyebrow">PARTNERS</span>
+                <h2 class="section-title" th:text="${b.settings['title']} ?: '함께해 온 파트너'">함께해 온 파트너</h2>
+            </div>
+            <div class="marquee-wrap" style="margin-top:30px">
+                <div class="marquee-track">
+                    <!-- duplicated track for seamless loop -->
+                    <th:block th:each="i : ${ {0,1} }">
+                        <div class="marquee-item" th:each="name : ${#strings.arraySplit(b.settings['items'] ?: '', ',')}">
+                            <i class="fa-solid fa-handshake"></i>
+                            <span th:text="${name}">파트너</span>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== ABOUT summary -->
+        <section th:case="'ABOUT'" class="section section-soft" id="about-summary">
+            <div class="container">
+                <div class="about-split">
+                    <div class="reveal">
+                        <span class="eyebrow">ABOUT US</span>
+                        <h2 class="section-title" th:text="${b.settings['title']} ?: '함께 성장하는 기업'">함께 성장하는 기업</h2>
+                        <p class="section-sub" style="margin:0 0 18px" th:text="${b.settings['subtitle']} ?: ''">부제목</p>
+                        <p style="color:var(--muted)" th:text="${site['company.vision']}">비전</p>
+                        <div class="stat-grid">
+                            <div class="stat-card" th:each="st : ${#strings.arraySplit(b.settings['stats'] ?: '', ',')}">
+                                <div class="stat-value" th:with="kv=${#strings.arraySplit(st, '|')}"
+                                     th:text="${kv.length == 2 ? kv[0] : ''}">300+</div>
+                                <div class="stat-label" th:with="kv=${#strings.arraySplit(st, '|')}"
+                                     th:text="${kv.length == 2 ? kv[1] : ''}">고객사</div>
+                            </div>
+                        </div>
+                        <div style="margin-top:28px">
+                            <a th:href="@{/about}" class="btn btn-primary" th:text="${b.settings['btn_label']} ?: '회사소개 더보기'">회사소개 더보기</a>
+                        </div>
+                    </div>
+                    <div class="reveal">
+                        <div style="border-radius:24px;overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid var(--line);background:#fff">
+                            <img th:src="@{/img/samples/about.svg}" alt="회사 소개 이미지" style="width:100%;aspect-ratio:4/3;object-fit:cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== SERVICES grid (all) -->
+        <section th:case="'SERVICES'" class="section" id="services-home">
+            <div class="container">
+                <div class="text-center reveal">
+                    <span class="eyebrow">PRODUCTS &amp; SOLUTIONS</span>
+                    <h2 class="section-title" th:text="${b.settings['title']} ?: '솔루션 & 프로덕트'">솔루션 &amp; 프로덕트</h2>
+                    <p class="section-sub" th:text="${b.settings['subtitle']} ?: ''">부제목</p>
+                </div>
+                <div class="filter-tabs reveal" th:if="${!#lists.isEmpty(categories)}">
+                    <a th:href="@{/services}" class="active">전체</a>
+                    <a th:each="c : ${categories}" th:href="@{/services(category=${c.slug})}" th:text="${c.name}">카테고리</a>
+                </div>
+                <div class="grid grid-3">
+                    <a th:each="s, st : ${allServices}" th:if="${st.index < 6}"
+                       th:href="@{/services/{slug}(slug=${s.slug})}"
+                       class="tilt-card reveal" data-tilt="7"
+                       th:style="|transition-delay:${st.index * 50}ms|">
+                        <div class="service-thumb">
+                            <img th:if="${s.thumbnail != null and !s.thumbnail.isEmpty()}" th:src="${s.thumbnail}" th:alt="${s.title}">
+                        </div>
+                        <span class="category-badge" th:text="${s.categoryName} ?: '솔루션'">카테고리</span>
+                        <h3 th:text="${s.title}">제목</h3>
+                        <p th:text="${s.summary}">요약</p>
+                        <span class="card-link">자세히 보기 <i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== BLOG latest -->
+        <section th:case="'BLOG'" class="section section-soft" id="blog-home">
+            <div class="container">
+                <div class="text-center reveal">
+                    <span class="eyebrow">MAGAZINE</span>
+                    <h2 class="section-title" th:text="${b.settings['title']} ?: '인사이트 & 매거진'">인사이트 &amp; 매거진</h2>
+                    <p class="section-sub" th:text="${b.settings['subtitle']} ?: ''">부제목</p>
+                </div>
+                <div class="blog-grid">
+                    <a th:each="p, st : ${recentBlogs}" th:href="@{/blog/{slug}(slug=${p.slug})}"
+                       class="blog-card reveal" th:style="|transition-delay:${st.index * 70}ms|">
+                        <div class="thumb">
+                            <img th:if="${p.thumbnail != null and !p.thumbnail.isEmpty()}" th:src="${p.thumbnail}" th:alt="${p.title}">
+                            <i th:if="${p.thumbnail == null or p.thumbnail.isEmpty()}" class="fa-solid fa-newspaper" style="font-size:2rem;color:var(--primary);display:grid;place-items:center;height:100%"></i>
+                        </div>
+                        <div class="body">
+                            <div class="tags">
+                                <span class="tag" th:each="t : ${#strings.arraySplit(p.tags ?: '', ',')}" th:if="${!#strings.isEmpty(t)}" th:text="${#strings.trim(t)}">태그</span>
+                            </div>
+                            <h3 th:text="${p.title}">제목</h3>
+                            <p th:text="${p.excerpt}">요약</p>
+                            <div class="meta">
+                                <span th:text="${p.author}">작성자</span>
+                                <span th:text="${#temporals.format(p.createdAt, 'yyyy.MM.dd')}">날짜</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="text-center" style="margin-top:40px">
+                    <a th:href="@{/blog}" class="btn btn-outline">블로그 전체 보기 <i class="fa-solid fa-chevron-right"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== CTA -->
+        <section th:case="'CTA'" class="section" id="cta-band">
+            <div class="container">
+                <div class="cta-band reveal">
+                    <div>
+                        <h2 th:text="${b.settings['title']} ?: '보안 진단이 필요하신가요?'">보안 진단이 필요하신가요?</h2>
+                        <p th:text="${b.settings['subtitle']} ?: ''">전문 컨설턴트가 24시간 내에 연락드립니다.</p>
+                    </div>
+                    <a th:href="@{/inquiry/new}" class="btn btn-ghost" style="background:#fff;color:#0b1c3d;border-color:#fff">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span th:text="${b.settings['btn_label']} ?: '무료 상담 신청'">무료 상담 신청</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments/public-fragments :: footer}"></footer>
+<div th:replace="~{fragments/public-fragments :: scripts}"></div>
+</body>
+</html>

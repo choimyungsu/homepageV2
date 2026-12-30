@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-fragments :: head('제품 · 솔루션')}"></head>
+<body>
+<div th:replace="~{fragments/admin-fragments :: shell('services', '제품 · 솔루션 관리', ~{::#adminContent})}">
+<div id="adminContent">
+
+    <div class="a-alert ok" th:if="${param.saved}"><i class="fa-solid fa-circle-check"></i> 저장되었습니다.</div>
+    <div class="a-alert info" th:if="${param.deleted}"><i class="fa-solid fa-trash"></i> 삭제되었습니다.</div>
+
+    <div class="a-card">
+        <div class="a-card-head">
+            <h2><i class="fa-solid fa-cubes" style="color:#2563eb"></i> 등록된 제품 · 솔루션</h2>
+            <a th:href="@{/admin/services/new}" class="a-btn a-btn-primary"><i class="fa-solid fa-plus"></i> 새 솔루션 등록</a>
+        </div>
+        <div class="a-card-body" style="padding:0">
+            <table class="a-table">
+                <thead>
+                <tr>
+                    <th style="width:70px">순서</th>
+                    <th>제목</th>
+                    <th>카테고리</th>
+                    <th>가격</th>
+                    <th>PDF</th>
+                    <th>노출</th>
+                    <th style="width:150px">관리</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${services}">
+                    <td th:text="${s.sortOrder}">1</td>
+                    <td>
+                        <div style="font-weight:700" th:text="${s.title}">제목</div>
+                        <div style="font-size:.78rem;color:#94a3b8" th:text="'/services/' + ${s.slug}">slug</div>
+                    </td>
+                    <td th:text="${s.categoryName} ?: '-'">카테고리</td>
+                    <td th:text="${s.price} ?: '-'">가격</td>
+                    <td><span class="a-badge" th:classappend="${s.pdfInclude} ? 'on' : 'off'" th:text="${s.pdfInclude} ? '포함' : '제외'">포함</span></td>
+                    <td><span class="a-badge" th:classappend="${s.visible} ? 'on' : 'off'" th:text="${s.visible} ? '노출' : '숨김'">노출</span></td>
+                    <td>
+                        <div style="display:flex;gap:6px">
+                            <a th:href="@{/admin/services/{id}/edit(id=${s.id})}" class="a-btn a-btn-sm"><i class="fa-solid fa-pen"></i> 편집</a>
+                            <form th:action="@{/admin/services/{id}/delete(id=${s.id})}" method="post" onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button type="submit" class="a-btn a-btn-sm a-btn-danger"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(services)}">
+                    <td colspan="7" style="text-align:center;padding:40px;color:#94a3b8">등록된 항목이 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

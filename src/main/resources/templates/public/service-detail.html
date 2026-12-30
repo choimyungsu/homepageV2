@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/public-fragments :: head(${item.title})}"></head>
+<body>
+
+<header th:replace="~{fragments/public-fragments :: header('SERVICES')}"></header>
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <div class="crumbs">
+                HOME <i class="fa-solid fa-angle-right"></i>
+                <a th:href="@{/services}">제품·솔루션</a> <i class="fa-solid fa-angle-right"></i>
+                <span th:text="${item.categoryName} ?: '솔루션'">카테고리</span>
+            </div>
+            <h1 th:text="${item.title}">서비스 제목</h1>
+            <p th:text="${item.summary}">요약</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="detail-layout">
+                <article>
+                    <div class="reveal" style="border-radius:20px;overflow:hidden;border:1px solid var(--line);margin-bottom:32px;background:var(--bg-soft)">
+                        <img th:if="${item.thumbnail != null and !item.thumbnail.isEmpty()}" th:src="${item.thumbnail}" th:alt="${item.title}" style="width:100%;aspect-ratio:16/7;object-fit:cover">
+                    </div>
+
+                    <div class="prose reveal" th:utext="${item.content}">본문</div>
+
+                    <div class="gallery-grid reveal" th:if="${!#lists.isEmpty(gallery)}">
+                        <img th:each="g : ${gallery}" th:src="${g}" alt="갤러리 이미지">
+                    </div>
+
+                    <th:block th:if="${!#lists.isEmpty(features)}">
+                        <h2 class="section-title reveal" style="font-size:1.5rem;margin-top:40px">주요 특징</h2>
+                        <div class="feature-row reveal">
+                            <div class="feature-box" th:each="f : ${features}">
+                                <div class="fi"><i th:class="'fa-solid ' + ${f['icon']}"></i></div>
+                                <h5 th:text="${f['title']}">제목</h5>
+                                <p th:text="${f['desc']}">설명</p>
+                            </div>
+                        </div>
+                    </th:block>
+
+                    <th:block th:if="${!#lists.isEmpty(specs)}">
+                        <h2 class="section-title reveal" style="font-size:1.5rem;margin-top:40px">상세 스펙</h2>
+                        <table class="spec-table reveal">
+                            <tr th:each="sp : ${specs}">
+                                <th th:text="${sp['label']}">항목</th>
+                                <td th:text="${sp['value']}">값</td>
+                            </tr>
+                        </table>
+                    </th:block>
+
+                    <div style="margin-top:36px;display:flex;gap:12px;flex-wrap:wrap">
+                        <a th:href="@{/inquiry/new}" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> 바로 문의하기</a>
+                        <a th:if="${item.buyUrl != null and !item.buyUrl.isEmpty()}" th:href="${item.buyUrl}" target="_blank" rel="noopener" class="btn btn-outline">
+                            <i class="fa-solid fa-cart-shopping"></i> <span th:text="${item.buyLabel} ?: '구매하기'">구매하기</span>
+                        </a>
+                        <a th:if="${item.brochureUrl != null and !item.brochureUrl.isEmpty()}" th:href="${item.brochureUrl}" class="btn btn-outline">
+                            <i class="fa-solid fa-file-pdf"></i> 브로슈어 다운로드
+                        </a>
+                    </div>
+                </article>
+
+                <aside>
+                    <div class="side-card">
+                        <h4><i class="fa-solid fa-circle-info" style="color:var(--primary)"></i> 제품 정보</h4>
+                        <ul class="side-list">
+                            <li th:if="${item.categoryName != null}">
+                                <span class="k">카테고리</span>
+                                <span class="v" th:text="${item.categoryName}">카테고리</span>
+                            </li>
+                            <li th:if="${item.price != null and !item.price.isEmpty()}">
+                                <span class="k">가격</span>
+                                <span class="v price-tag" th:text="${item.price}">가격</span>
+                            </li>
+                            <li th:if="${item.optionsText != null and !item.optionsText.isEmpty()}">
+                                <span class="k">옵션</span>
+                                <span class="v" th:text="${item.optionsText}">옵션</span>
+                            </li>
+                            <li>
+                                <span class="k">조회수</span>
+                                <span class="v" th:text="${item.viewCount + 1}">0</span>
+                            </li>
+                        </ul>
+                        <a th:href="@{/inquiry/new}" class="btn btn-primary" style="width:100%;margin-top:18px">견적 · 상담 문의</a>
+                    </div>
+
+                    <div class="side-card" style="margin-top:22px" th:if="${!#lists.isEmpty(related)}">
+                        <h4><i class="fa-solid fa-layer-group" style="color:var(--primary)"></i> 관련 항목</h4>
+                        <ul class="side-list">
+                            <li th:each="r : ${related}" th:if="${r.id != item.id}">
+                                <a th:href="@{/services/{slug}(slug=${r.slug})}" th:text="${r.title}">관련 제목</a>
+                            </li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/public-fragments :: footer}"></footer>
+<div th:replace="~{fragments/public-fragments :: scripts}"></div>
+</body>
+</html>

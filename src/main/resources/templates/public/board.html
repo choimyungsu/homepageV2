@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/public-fragments :: head('게시판')}"></head>
+<body>
+
+<header th:replace="~{fragments/public-fragments :: header('BOARD')}"></header>
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <div class="crumbs">HOME <i class="fa-solid fa-angle-right"></i> 게시판</div>
+            <h1>공지사항 · 자료실</h1>
+            <p>회사의 새로운 소식과 자료를 확인하세요.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="filter-tabs">
+                <a th:href="@{/board}" th:classappend="${#strings.isEmpty(type)} ? 'active' : ''">전체</a>
+                <a th:href="@{/board(type='NOTICE')}" th:classappend="${type == 'NOTICE'} ? 'active' : ''">공지사항</a>
+                <a th:href="@{/board(type='PRESS')}" th:classappend="${type == 'PRESS'} ? 'active' : ''">보도자료</a>
+                <a th:href="@{/board(type='DOWNLOAD')}" th:classappend="${type == 'DOWNLOAD'} ? 'active' : ''">자료실</a>
+            </div>
+
+            <form th:action="@{/board}" method="get" class="search-bar">
+                <input type="hidden" name="type" th:value="${type}">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="제목 또는 내용 검색">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+
+            <div class="post-list">
+                <a th:each="p, st : ${posts}" th:href="@{/board/{id}(id=${p.id})}" class="post-row">
+                    <span class="num" th:text="${st.index + 1}">1</span>
+                    <span class="title">
+                        <span class="pin-badge" th:if="${p.pinned}">공지</span>
+                        <span class="type-badge" th:text="${p.boardType == 'NOTICE' ? '공지' : (p.boardType == 'PRESS' ? '보도' : '자료')}">공지</span>
+                        <span th:text="${p.title}">제목</span>
+                    </span>
+                    <span class="meta" th:text="${#temporals.format(p.createdAt, 'yyyy.MM.dd')}">날짜</span>
+                    <span class="meta"><i class="fa-regular fa-eye"></i> <span th:text="${p.viewCount}">0</span></span>
+                </a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(posts)}" class="text-center" style="padding:60px 0;color:var(--muted)">
+                <i class="fa-solid fa-inbox" style="font-size:2.6rem;margin-bottom:14px;color:var(--line)"></i>
+                <p>게시물이 없습니다.</p>
+            </div>
+
+            <div class="pagination" th:if="${totalPages > 1}">
+                <a th:href="@{/board(page=${page - 1}, type=${type}, keyword=${keyword})}" th:if="${page > 1}"><i class="fa-solid fa-chevron-left"></i></a>
+                <th:block th:each="i : ${#numbers.sequence(1, totalPages)}">
+                    <span th:if="${i == page}" class="current" th:text="${i}">1</span>
+                    <a th:if="${i != page}" th:href="@{/board(page=${i}, type=${type}, keyword=${keyword})}" th:text="${i}">1</a>
+                </th:block>
+                <a th:href="@{/board(page=${page + 1}, type=${type}, keyword=${keyword})}" th:if="${page < totalPages}"><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/public-fragments :: footer}"></footer>
+<div th:replace="~{fragments/public-fragments :: scripts}"></div>
+</body>
+</html>

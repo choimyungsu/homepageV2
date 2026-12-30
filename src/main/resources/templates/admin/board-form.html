@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-fragments :: head('게시글 작성')}"></head>
+<body>
+<div th:replace="~{fragments/admin-fragments :: shell('board', ${mode == 'new'} ? '새 게시글 작성' : '게시글 수정', ~{::#adminContent})}">
+<div id="adminContent">
+
+    <form th:action="@{/admin/boards/save}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="id" th:value="${post.id} ?: 0">
+
+        <div class="a-card">
+            <div class="a-card-head"><h2><i class="fa-solid fa-bullhorn" style="color:#2563eb"></i> 게시글 내용</h2></div>
+            <div class="a-card-body">
+                <div class="a-grid a-grid-2">
+                    <div class="a-field">
+                        <label>게시판 유형</label>
+                        <select class="a-select" name="boardType">
+                            <option value="NOTICE" th:selected="${post.boardType == 'NOTICE' or post.boardType == null}">공지사항</option>
+                            <option value="PRESS" th:selected="${post.boardType == 'PRESS'}">보도자료</option>
+                            <option value="DOWNLOAD" th:selected="${post.boardType == 'DOWNLOAD'}">자료실</option>
+                        </select>
+                    </div>
+                    <div class="a-field">
+                        <label>작성자</label>
+                        <input type="text" class="a-input" name="author" th:value="${post.author} ?: '관리자'">
+                    </div>
+                </div>
+                <div class="a-field">
+                    <label>제목 <span style="color:#ef4444">*</span></label>
+                    <input type="text" class="a-input" name="title" th:value="${post.title}" required placeholder="제목">
+                </div>
+                <div class="a-field">
+                    <label>본문</label>
+                    <div class="editor-toolbar" data-editor="contentEditor">
+                        <button type="button" data-cmd="bold"><i class="fa-solid fa-bold"></i></button>
+                        <button type="button" data-cmd="italic"><i class="fa-solid fa-italic"></i></button>
+                        <button type="button" data-cmd="formatBlock" data-val="h3">제목3</button>
+                        <button type="button" data-cmd="insertUnorderedList"><i class="fa-solid fa-list-ul"></i></button>
+                        <button type="button" data-cmd="createLink"><i class="fa-solid fa-link"></i> 링크</button>
+                        <button type="button" data-upload="contentEditor"><i class="fa-solid fa-image"></i> 이미지</button>
+                    </div>
+                    <div class="rich-editor" id="contentEditor" contenteditable="true" data-placeholder="본문을 입력하세요…" th:utext="${post.content}"></div>
+                    <textarea name="content" id="contentInput" style="display:none"></textarea>
+                </div>
+                <div class="a-grid a-grid-2">
+                    <div class="a-field">
+                        <label class="a-check"><input type="checkbox" name="pinned" value="true" th:checked="${post.pinned}"> <span>상단 고정 (공지)</span></label>
+                    </div>
+                    <div class="a-field">
+                        <label class="a-check"><input type="checkbox" name="visible" value="true" th:checked="${post.id == null or post.visible}"> <span>사이트에 노출</span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top:22px;display:flex;gap:10px;justify-content:flex-end">
+            <a th:href="@{/admin/boards}" class="a-btn">취소</a>
+            <button type="submit" class="a-btn a-btn-primary" style="padding:13px 26px"><i class="fa-solid fa-floppy-disk"></i> 저장하기</button>
+        </div>
+    </form>
+</div>
+</div>
+<input type="file" id="hiddenFileInput" style="display:none" accept="image/*">
+<script th:src="@{/js/admin-editor.js}"></script>
+</body>
+</html>

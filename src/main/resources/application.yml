@@ -1,0 +1,53 @@
+server:
+  port: ${PORT:3000}
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  forward-headers-strategy: framework
+  error:
+    whitelabel:
+      enabled: false
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/j1it?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Seoul&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:j1it}
+    password: ${DB_PASSWORD:j1it1234!}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 30000
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+      continue-on-error: false
+      encoding: UTF-8
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 30MB
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-statement-timeout: 30
+
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  base-url: ${BASE_URL:}
+  # Initial admin account (created only when admin_user table is empty)
+  initial-admin-username: ${ADMIN_USERNAME:admin}
+  initial-admin-password: ${ADMIN_PASSWORD:admin1234!}
+  pdf-font-dir: classpath:fonts/
+
+logging:
+  level:
+    root: INFO
+    com.j1it: INFO

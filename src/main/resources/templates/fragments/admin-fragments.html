@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|관리자 · ${pageTitle}|">관리자</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="admin-body">
+
+<div th:fragment="shell(adminMenu, pageTitle, content)" class="admin-shell">
+    <aside class="admin-side">
+        <div class="logo">
+            <span class="mark">J1</span>
+            <span>관리자 센터</span>
+        </div>
+        <nav>
+            <div class="nav-label">OVERVIEW</div>
+            <a th:href="@{/admin}" th:classappend="${adminMenu == 'dashboard'} ? 'active' : ''">
+                <i class="fa-solid fa-gauge-high"></i> 대시보드
+            </a>
+            <div class="nav-label">화면 설계</div>
+            <a th:href="@{/admin/home-builder}" th:classappend="${adminMenu == 'home'} ? 'active' : ''">
+                <i class="fa-solid fa-table-cells-large"></i> 메인 화면 빌더
+            </a>
+            <a th:href="@{/admin/settings}" th:classappend="${adminMenu == 'settings'} ? 'active' : ''">
+                <i class="fa-solid fa-palette"></i> 브랜드 · 디자인
+            </a>
+            <a th:href="@{/admin/pdf}" th:classappend="${adminMenu == 'pdf'} ? 'active' : ''">
+                <i class="fa-solid fa-file-pdf"></i> 회사소개서(PDF)
+            </a>
+            <div class="nav-label">콘텐츠</div>
+            <a th:href="@{/admin/services}" th:classappend="${adminMenu == 'services'} ? 'active' : ''">
+                <i class="fa-solid fa-cubes"></i> 제품 · 솔루션
+            </a>
+            <a th:href="@{/admin/categories}" th:classappend="${adminMenu == 'categories'} ? 'active' : ''">
+                <i class="fa-solid fa-folder-tree"></i> 카테고리
+            </a>
+            <a th:href="@{/admin/blogs}" th:classappend="${adminMenu == 'blog'} ? 'active' : ''">
+                <i class="fa-solid fa-newspaper"></i> 블로그
+            </a>
+            <a th:href="@{/admin/boards}" th:classappend="${adminMenu == 'board'} ? 'active' : ''">
+                <i class="fa-solid fa-bullhorn"></i> 게시판
+            </a>
+            <a th:href="@{/admin/history}" th:classappend="${adminMenu == 'history'} ? 'active' : ''">
+                <i class="fa-solid fa-timeline"></i> 회사 연혁
+            </a>
+            <div class="nav-label">고객 응대</div>
+            <a th:href="@{/admin/inquiries}" th:classappend="${adminMenu == 'inquiries'} ? 'active' : ''">
+                <i class="fa-solid fa-envelope-open-text"></i> 문의 관리
+            </a>
+            <div class="nav-label">ACCOUNT</div>
+            <a th:href="@{/admin/account}" th:classappend="${adminMenu == 'account'} ? 'active' : ''">
+                <i class="fa-solid fa-user-gear"></i> 계정 · 비밀번호
+            </a>
+        </nav>
+        <div class="side-foot">All-in-One 관리자 센터<br>v1.0</div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-top">
+            <h1 th:text="${pageTitle}">페이지</h1>
+            <div class="right">
+                <a th:href="@{/}" target="_blank" class="view-site"><i class="fa-solid fa-up-right-from-square"></i> 사이트 보기</a>
+                <form th:action="@{/admin/logout}" method="post" style="display:inline">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> 로그아웃</button>
+                </form>
+            </div>
+        </header>
+        <main class="admin-content">
+            <th:block th:replace="${content}"></th:block>
+        </main>
+    </div>
+</div>
+
+</body>
+</html>

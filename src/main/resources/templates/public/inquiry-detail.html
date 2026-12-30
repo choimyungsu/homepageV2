@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/public-fragments :: head(${inq.title})}"></head>
+<body>
+
+<header th:replace="~{fragments/public-fragments :: header('CONTACT')}"></header>
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <div class="crumbs">
+                HOME <i class="fa-solid fa-angle-right"></i>
+                <a th:href="@{/inquiry}">문의하기</a>
+            </div>
+            <h1>문의 상세</h1>
+            <p>문의 내용과 답변을 확인하세요.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container" style="max-width:860px">
+            <div class="alert alert-success" th:if="${param.created}">
+                <i class="fa-solid fa-circle-check"></i> 문의가 등록되었습니다. 답변까지 다소 시간이 걸릴 수 있습니다.
+            </div>
+
+            <article class="inquiry-detail-box">
+                <div class="inq-head">
+                    <h2>
+                        <i class="fa-solid fa-lock lock-icon" th:if="${inq.secret}"></i>
+                        <span th:text="${inq.title}">제목</span>
+                    </h2>
+                    <div class="inq-meta">
+                        <span><i class="fa-regular fa-user"></i> <span th:text="${inq.name}">이름</span></span>
+                        <span th:if="${inq.contact != null and !inq.contact.isEmpty()}"><i class="fa-solid fa-phone"></i> <span th:text="${inq.contact}">연락처</span></span>
+                        <span th:text="${#temporals.format(inq.createdAt, 'yyyy년 MM월 dd일 HH:mm')}">날짜</span>
+                        <span class="badge-soft" th:if="${inq.answered}">답변완료</span>
+                        <span class="badge-soft" th:if="${!inq.answered}">답변 대기</span>
+                    </div>
+                </div>
+                <div class="inq-body prose" th:utext="${inq.content}">본문</div>
+
+                <div class="answer-box" th:if="${inq.answered}">
+                    <div class="label"><i class="fa-solid fa-reply"></i> 관리자 답변</div>
+                    <div class="prose" th:utext="${inq.answer}">답변</div>
+                    <div style="margin-top:14px;color:var(--muted);font-size:.82rem" th:if="${inq.answeredAt != null}"
+                         th:text="${#temporals.format(inq.answeredAt, 'yyyy년 MM월 dd일 HH:mm')}">답변일</div>
+                </div>
+            </article>
+
+            <div style="margin-top:24px">
+                <a th:href="@{/inquiry}" class="btn btn-outline"><i class="fa-solid fa-list"></i> 목록으로</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/public-fragments :: footer}"></footer>
+<div th:replace="~{fragments/public-fragments :: scripts}"></div>
+</body>
+</html>

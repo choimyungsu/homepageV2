@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/public-fragments :: head(${post.title})}"></head>
+<body>
+
+<header th:replace="~{fragments/public-fragments :: header('BLOG')}"></header>
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <div class="crumbs">
+                HOME <i class="fa-solid fa-angle-right"></i>
+                <a th:href="@{/blog}">블로그</a>
+            </div>
+            <h1 th:text="${post.title}">글 제목</h1>
+            <p>
+                <span th:text="${post.author}">작성자</span> ·
+                <span th:text="${#temporals.format(post.createdAt, 'yyyy년 MM월 dd일')}">날짜</span> ·
+                조회 <span th:text="${post.viewCount + 1}">0</span>
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="detail-layout">
+                <article>
+                    <div class="reveal" style="border-radius:20px;overflow:hidden;border:1px solid var(--line);margin-bottom:32px" th:if="${post.thumbnail != null and !post.thumbnail.isEmpty()}">
+                        <img th:src="${post.thumbnail}" th:alt="${post.title}" style="width:100%;aspect-ratio:16/8;object-fit:cover">
+                    </div>
+                    <div class="prose reveal" th:utext="${post.content}">본문</div>
+
+                    <div style="margin-top:32px;display:flex;gap:8px;flex-wrap:wrap" th:if="${!#lists.isEmpty(tagList)}">
+                        <a th:each="t : ${tagList}" th:href="@{/blog(tag=${t})}" class="badge-soft">#<span th:text="${t}">태그</span></a>
+                    </div>
+
+                    <div style="margin-top:30px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                        <a th:href="@{/blog}" class="btn btn-outline btn-sm"><i class="fa-solid fa-list"></i> 목록으로</a>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard && navigator.clipboard.writeText(location.href).then(()=>alert('링크가 복사되었습니다.'))">
+                            <i class="fa-solid fa-link"></i> 링크 복사
+                        </button>
+                    </div>
+                </article>
+
+                <aside>
+                    <div class="side-card">
+                        <h4><i class="fa-solid fa-newspaper" style="color:var(--primary)"></i> 최신 글</h4>
+                        <ul class="side-list">
+                            <li th:each="rp : ${recentPosts}" th:if="${rp.id != post.id}">
+                                <a th:href="@{/blog/{slug}(slug=${rp.slug})}" th:text="${rp.title}">최신 글 제목</a>
+                            </li>
+                        </ul>
+                        <a th:href="@{/inquiry/new}" class="btn btn-primary" style="width:100%;margin-top:18px">문의하기</a>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/public-fragments :: footer}"></footer>
+<div th:replace="~{fragments/public-fragments :: scripts}"></div>
+</body>
+</html>

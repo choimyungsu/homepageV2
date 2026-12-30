@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title th:text="${d.pdf.coverTitle}">기업 소개서</title>
+    <style>
+        @page { size: A4; margin: 0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'NanumGothic', sans-serif; color: #1e293b; font-size: 10.5pt; line-height: 1.7; }
+        .page { page-break-after: always; position: relative; }
+        .page:last-of-type { page-break-after: auto; }
+
+        /* ---------- cover ---------- */
+        .cover { background-color: #0c1c3a; color: #ffffff; height: 297mm; }
+        .cover-inner { padding: 62mm 22mm 0 22mm; }
+        .cover .brand-line { font-size: 11pt; letter-spacing: 3pt; margin-bottom: 14mm; }
+        .cover h1 { font-family: 'NanumGothicBold'; font-size: 40pt; line-height: 1.25; margin: 0 0 8mm 0; }
+        .cover .sub { font-size: 12.5pt; color: #b9cbe6; }
+        .cover .bar { width: 46mm; height: 2.4mm; margin: 10mm 0; }
+        .cover .company { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+        .cover .company .name { font-family: 'NanumGothicBold'; font-size: 15pt; }
+        .cover .company .info { font-size: 9.5pt; color: #9fb6d4; margin-top: 3mm; }
+        .cover .date { position: absolute; top: 22mm; right: 22mm; font-size: 9.5pt; color: #9fb6d4; }
+
+        /* ---------- section heading ---------- */
+        .sec { padding: 20mm 20mm 0 20mm; }
+        .sec-head { border-left-width: 3mm; border-left-style: solid; padding-left: 5mm; margin-bottom: 8mm; }
+        .sec-head .en { font-size: 8.5pt; letter-spacing: 2pt; font-family: 'NanumGothicBold'; }
+        .sec-head h2 { font-family: 'NanumGothicBold'; font-size: 20pt; margin: 1mm 0 0 0; color: #0f172a; }
+        .sec-body { font-size: 10.5pt; }
+
+        /* ---------- greeting ---------- */
+        .greeting p { margin: 0 0 4mm 0; }
+        .vision-box { margin-top: 8mm; padding: 7mm; background-color: #f1f6ff; border-left-width: 2.5mm; border-left-style: solid; font-size: 12pt; font-family: 'NanumGothicBold'; color: #12306b; }
+        .ceo-sign { margin-top: 10mm; text-align: right; font-size: 11pt; }
+        .ceo-sign .name { font-family: 'NanumGothicBold'; font-size: 13pt; }
+
+        /* ---------- history ---------- */
+        .tl-row { margin-bottom: 5.5mm; padding-left: 6mm; border-left: 1mm solid #dbe4f0; }
+        .tl-row .year { font-family: 'NanumGothicBold'; font-size: 13pt; }
+        .tl-row .title { font-family: 'NanumGothicBold'; font-size: 11pt; color: #0f172a; }
+        .tl-row .desc { font-size: 9.5pt; color: #64748b; }
+
+        /* ---------- services ---------- */
+        .svc { border: 1pt solid #e2e8f0; padding: 6mm 7mm; margin-bottom: 5mm; page-break-inside: avoid; }
+        .svc .cat { font-size: 8pt; font-family: 'NanumGothicBold'; letter-spacing: 1pt; }
+        .svc h3 { font-family: 'NanumGothicBold'; font-size: 14pt; margin: 1mm 0 2mm 0; color: #0f172a; }
+        .svc .summary { font-size: 10pt; color: #475569; margin-bottom: 3mm; }
+        .svc .feat { font-size: 9.5pt; color: #334155; margin-top: 2mm; }
+        .svc .feat .ft { font-family: 'NanumGothicBold'; color: #0f172a; }
+        .svc .price { font-size: 10pt; font-family: 'NanumGothicBold'; margin-top: 2mm; }
+
+        /* ---------- contact table ---------- */
+        .contact-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+        .contact-table th { text-align: left; width: 34mm; color: #64748b; padding: 2.8mm 0; border-bottom: 0.5pt solid #e2e8f0; font-family: 'NanumGothicBold'; vertical-align: top; }
+        .contact-table td { padding: 2.8mm 0; border-bottom: 0.5pt solid #e2e8f0; color: #1e293b; }
+
+        .doc-footer { position: absolute; bottom: 10mm; left: 20mm; right: 20mm; font-size: 8pt; color: #94a3b8; text-align: center; }
+    </style>
+    <style th:inline="text">
+        .cover .bar { background-color: [(${d.pdf.accentColor})]; }
+        .cover .brand-line { color: [(${d.pdf.accentColor})]; }
+        .sec-head { border-left-color: [(${d.pdf.primaryColor})]; }
+        .sec-head .en { color: [(${d.pdf.primaryColor})]; }
+        .vision-box { border-left-color: [(${d.pdf.primaryColor})]; }
+        .tl-row .year { color: [(${d.pdf.primaryColor})]; }
+        .svc .cat { color: [(${d.pdf.primaryColor})]; }
+        .svc .price { color: [(${d.pdf.primaryColor})]; }
+    </style>
+</head>
+<body>
+
+<!-- =============================================== COVER -->
+<div class="page cover">
+    <div class="date" th:text="${d.generatedAt}">2026-01-01</div>
+    <div class="cover-inner">
+        <div class="brand-line" th:text="${d.companyName}">(주)제이원아이티</div>
+        <h1 th:text="${d.pdf.coverTitle}">기업 소개서</h1>
+        <div class="bar"></div>
+        <div class="sub" th:text="${d.pdf.coverSubtitle}">부제목</div>
+    </div>
+    <div class="company">
+        <div class="name" th:text="${d.companyName}">회사명</div>
+        <div class="info">
+            <span th:text="${d.address}">주소</span><br />
+            T. <span th:text="${d.tel}">전화</span> &#160;·&#160; E. <span th:text="${d.email}">이메일</span>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================== GREETING -->
+<div class="page" th:if="${d.pdf.includeGreeting}">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="en">CEO MESSAGE</div>
+            <h2>CEO 인사말</h2>
+        </div>
+        <div class="sec-body greeting">
+            <p style="font-family:'NanumGothicBold';font-size:12pt" th:text="${d.greetingTitle}">인사말 제목</p>
+            <div th:utext="${d.greetingHtml}">인사말 본문</div>
+            <div class="vision-box" th:text="${d.vision}">비전 문구</div>
+            <div class="ceo-sign">
+                <div class="name" th:text="${d.companyName} + ' 대표이사 ' + ${d.ceo}">대표이사</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================== HISTORY -->
+<div class="page" th:if="${d.pdf.includeHistory and !#lists.isEmpty(d.history)}">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="en">OUR HISTORY</div>
+            <h2>회사 연혁</h2>
+        </div>
+        <div class="sec-body">
+            <div class="tl-row" th:each="h : ${d.history}">
+                <span class="year" th:text="${h.year}">2012</span><span th:if="${h.month != null and !h.month.isEmpty()}" th:text="'.' + ${h.month}" style="font-size:10pt;color:#94a3b8">.03</span>
+                <div class="title" th:text="${h.title}">연혁 제목</div>
+                <div class="desc" th:text="${h.description}">설명</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================== SERVICES -->
+<div class="page" th:if="${d.pdf.includeServices and !#lists.isEmpty(d.services)}">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="en">PRODUCTS &amp; SOLUTIONS</div>
+            <h2>제품 · 솔루션</h2>
+        </div>
+        <div class="sec-body">
+            <div class="svc" th:each="s : ${d.services}">
+                <div class="cat" th:text="${s.categoryName} ?: 'SOLUTION'">카테고리</div>
+                <h3 th:text="${s.title}">제목</h3>
+                <div class="summary" th:text="${s.summary}">요약</div>
+                <div class="feat" th:if="${d.featuresByService.containsKey(s.id)}">
+                    <div th:each="f : ${d.featuresByService.get(s.id)}">
+                        <span class="ft" th:text="${f['title']}">특징</span>
+                        <span th:if="${f['desc'] != null and !f['desc'].isEmpty()}" th:text="' — ' + ${f['desc']}">설명</span>
+                    </div>
+                </div>
+                <div class="price" th:if="${s.price != null and !s.price.isEmpty()}" th:text="'가격: ' + ${s.price}">가격</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================== CONTACT -->
+<div class="page" th:if="${d.pdf.includeContact}">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="en">CONTACT US</div>
+            <h2>회사 정보 · 연락처</h2>
+        </div>
+        <div class="sec-body">
+            <table class="contact-table">
+                <tr><th>회사명</th><td th:text="${d.companyName}">회사명</td></tr>
+                <tr><th>대표이사</th><td th:text="${d.ceo}">대표</td></tr>
+                <tr><th>주소</th><td th:text="${d.address}">주소</td></tr>
+                <tr><th>대표 전화</th><td th:text="${d.tel}">전화</td></tr>
+                <tr><th>이메일</th><td th:text="${d.email}">이메일</td></tr>
+                <tr><th>교통편</th><td th:text="${d.site['company.transport']}">교통편</td></tr>
+                <tr><th>운영 시간</th><td th:text="${d.site['company.hours']}">운영시간</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="doc-footer" th:text="${d.pdf.footerText}">footer</div>
+</body>
+</html>

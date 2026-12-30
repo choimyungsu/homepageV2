@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-fragments :: head('회사소개서 PDF')}"></head>
+<body>
+<div th:replace="~{fragments/admin-fragments :: shell('pdf', '회사소개서(PDF) 디자인', ~{::#adminContent})}">
+<div id="adminContent">
+
+    <div class="a-alert ok" th:if="${param.saved}"><i class="fa-solid fa-circle-check"></i> PDF 설정이 저장되었습니다.</div>
+
+    <div class="a-alert info">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>표지 문구와 포함 항목을 설정한 뒤 <b>PDF 미리보기 / 다운로드</b>로 결과를 확인하세요. PDF는 현재 DB에 등록된 회사 정보·연혁·솔루션을 실시간으로 취합해 생성됩니다.</span>
+    </div>
+
+    <form th:action="@{/admin/pdf/save}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+        <div class="a-grid" style="grid-template-columns: 1fr 340px; gap:22px">
+            <div>
+                <div class="a-card" style="margin-bottom:22px">
+                    <div class="a-card-head"><h2><i class="fa-solid fa-book-open" style="color:#2563eb"></i> 표지 설정</h2></div>
+                    <div class="a-card-body">
+                        <div class="a-field">
+                            <label>표지 제목</label>
+                            <input type="text" class="a-input" name="coverTitle" th:value="${pdf.coverTitle}" placeholder="기업 소개서">
+                        </div>
+                        <div class="a-field">
+                            <label>표지 부제목</label>
+                            <input type="text" class="a-input" name="coverSubtitle" th:value="${pdf.coverSubtitle}" placeholder="(주)회사명 | 한 줄 슬로건">
+                        </div>
+                        <div class="a-field">
+                            <label>푸터 문구</label>
+                            <input type="text" class="a-input" name="footerText" th:value="${pdf.footerText}" placeholder="회사명 · 홈페이지 · 연락처">
+                        </div>
+                        <div class="a-grid a-grid-2">
+                            <div class="a-field">
+                                <label>대표 색상</label>
+                                <div class="color-row">
+                                    <input type="color" th:value="${pdf.primaryColor} ?: '#1d4ed8'" oninput="this.nextElementSibling.value=this.value">
+                                    <input type="text" class="a-input" name="primaryColor" th:value="${pdf.primaryColor} ?: '#1d4ed8'">
+                                </div>
+                            </div>
+                            <div class="a-field">
+                                <label>포인트 색상</label>
+                                <div class="color-row">
+                                    <input type="color" th:value="${pdf.accentColor} ?: '#38bdf8'" oninput="this.nextElementSibling.value=this.value">
+                                    <input type="text" class="a-input" name="accentColor" th:value="${pdf.accentColor} ?: '#38bdf8'">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="a-card">
+                    <div class="a-card-head"><h2><i class="fa-solid fa-list-check" style="color:#10b981"></i> 포함할 내용 선택</h2></div>
+                    <div class="a-card-body">
+                        <div class="a-field">
+                            <label class="a-check"><input type="checkbox" name="includeGreeting" value="true" th:checked="${pdf.includeGreeting}"> <span>CEO 인사말 · 회사 비전</span></label>
+                        </div>
+                        <div class="a-field">
+                            <label class="a-check"><input type="checkbox" name="includeHistory" value="true" th:checked="${pdf.includeHistory}"> <span>회사 연혁</span></label>
+                        </div>
+                        <div class="a-field">
+                            <label class="a-check"><input type="checkbox" name="includeServices" value="true" th:checked="${pdf.includeServices}"> <span>제품 · 솔루션 목록 (아래에서 개별 선택 가능)</span></label>
+                        </div>
+                        <div class="a-field">
+                            <label class="a-check"><input type="checkbox" name="includeContact" value="true" th:checked="${pdf.includeContact}"> <span>회사 정보 · 연락처 · 오시는 길</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="a-card" style="margin-bottom:22px">
+                    <div class="a-card-head"><h2><i class="fa-solid fa-file-pdf" style="color:#ef4444"></i> PDF 생성</h2></div>
+                    <div class="a-card-body">
+                        <p style="color:#64748b;font-size:.86rem;margin-top:0">
+                            현재 설정으로 회사소개서를 즉시 생성합니다. 새 창에서 미리보기/다운로드됩니다.
+                        </p>
+                        <a th:href="@{/about/brochure}" target="_blank" class="a-btn a-btn-primary" style="width:100%;justify-content:center;padding:13px">
+                            <i class="fa-solid fa-download"></i> PDF 미리보기 / 다운로드
+                        </a>
+                    </div>
+                </div>
+
+                <div class="a-card">
+                    <div class="a-card-head"><h2><i class="fa-solid fa-cubes" style="color:#a855f7"></i> PDF 포함 솔루션</h2></div>
+                    <div class="a-card-body">
+                        <div class="pdf-picker">
+                            <label class="pdf-pick-item" th:each="s : ${services}">
+                                <input type="checkbox" checked disabled style="accent-color:#2563eb">
+                                <span th:text="${s.title}">솔루션</span>
+                            </label>
+                        </div>
+                        <p style="font-size:.78rem;color:#94a3b8;margin-bottom:0;margin-top:12px">
+                            각 솔루션의 <b>PDF 포함</b> 체크박스는 제품·솔루션 편집 화면에서 설정합니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top:22px;display:flex;justify-content:flex-end">
+            <button type="submit" class="a-btn a-btn-primary" style="padding:13px 28px"><i class="fa-solid fa-floppy-disk"></i> PDF 설정 저장</button>
+        </div>
+    </form>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#083344"/><stop offset="1" stop-color="#0e7490"/>
+  </linearGradient>
+  <pattern id="p" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+  </pattern>
+</defs>
+<rect width="800" height="500" fill="url(#g)"/>
+<rect width="800" height="500" fill="url(#p)"/>
+<path d="M560 210a52 52 0 0 1 8-103 68 68 0 0 1 128 22 44 44 0 0 1-6 81z" fill="rgba(103,232,249,.22)" stroke="#67e8f9" stroke-width="3"/>
+<text x="50" y="440" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff" opacity=".92">Hybrid Cloud</text>
+</svg>

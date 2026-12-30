@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-fragments :: head('메인 화면 빌더')}"></head>
+<body>
+<div th:replace="~{fragments/admin-fragments :: shell('home', '메인 화면 빌더', ~{::#adminContent})}">
+    <div id="adminContent">
+
+        <div class="a-alert info">
+            <i class="fa-solid fa-hand-pointer"></i>
+            <span><b>드래그</b>해서 순서를 바꾸고, <b>스위치</b>로 노출을 켜고 끌 수 있습니다. 변경 즉시 저장됩니다.</span>
+        </div>
+
+        <div class="a-grid a-grid-2" style="gap:22px">
+            <div class="a-card">
+                <div class="a-card-head">
+                    <h2><i class="fa-solid fa-table-cells-large" style="color:#2563eb"></i> 메인 화면 블록</h2>
+                    <span style="font-size:.8rem;color:#94a3b8">총 <span th:text="${#lists.size(sections)}">7</span>개</span>
+                </div>
+                <div class="a-card-body">
+                    <div class="builder-list" id="sectionList">
+                        <div class="builder-item" th:each="s, st : ${sections}" th:data-id="${s.id}">
+                            <i class="fa-solid fa-grip-vertical drag"></i>
+                            <span class="order" th:text="${st.index + 1}">1</span>
+                            <div class="grow">
+                                <div class="name" th:text="${s.name}">히어로</div>
+                                <div class="code" th:text="${s.code}">HERO</div>
+                            </div>
+                            <div class="actions">
+                                <label class="toggle" th:title="${s.visible} ? '노출 중' : '숨김'">
+                                    <input type="checkbox" th:checked="${s.visible}"
+                                           th:onchange="|toggleSection(${s.id}, this.checked)|">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="a-card" style="margin-bottom:22px">
+                    <div class="a-card-head">
+                        <h2><i class="fa-solid fa-bars" style="color:#10b981"></i> 상단 메뉴 (순서 · 이름 · 노출)</h2>
+                    </div>
+                    <div class="a-card-body">
+                        <div class="builder-list" id="menuList">
+                            <div class="builder-item" th:each="m : ${menus}" th:data-id="${m.id}" style="padding:12px 14px">
+                                <i class="fa-solid fa-grip-vertical drag"></i>
+                                <div class="grow">
+                                    <input type="text" class="a-input menu-label" th:value="${m.label}" style="padding:7px 10px;font-size:.86rem">
+                                    <input type="text" class="a-input menu-url" th:value="${m.url}" style="padding:7px 10px;font-size:.78rem;margin-top:5px;color:#64748b">
+                                </div>
+                                <label class="toggle">
+                                    <input type="checkbox" class="menu-visible" th:checked="${m.visible}">
+                                    <span class="slider"></span>
+                                </label>
+                                <button type="button" class="a-btn a-btn-sm" th:onclick="|saveMenu(${m.id}, this)|">저장</button>
+                            </div>
+                        </div>
+                        <p style="font-size:.78rem;color:#94a3b8;margin-bottom:0">이름을 바꾸거나 순서를 바꾼 뒤 각 행의 <b>저장</b>을 누르세요.</p>
+                    </div>
+                </div>
+
+                <div class="a-card">
+                    <div class="a-card-head">
+                        <h2><i class="fa-solid fa-wand-magic-sparkles" style="color:#a855f7"></i> 빠른 설정</h2>
+                    </div>
+                    <div class="a-card-body">
+                        <p style="font-size:.86rem;color:#64748b;margin-top:0">브랜드 색상, 히어로 문구, 3D 효과는 <b>브랜드 · 디자인</b>에서 수정합니다.</p>
+                        <a th:href="@{/admin/settings}" class="a-btn"><i class="fa-solid fa-palette"></i> 브랜드 · 디자인 열기</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script>
+(function () {
+  function post(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+
+  var sectionList = document.getElementById('sectionList');
+  if (sectionList && window.Sortable) {
+    Sortable.create(sectionList, {
+      handle: '.drag', animation: 180, ghostClass: 'dragging',
+      onEnd: function () {
+        var ids = Array.prototype.map.call(sectionList.children, function (el) { return Number(el.dataset.id); });
+        post('/admin/api/sections/reorder', ids).then(function (r) {
+          if (r.ok) {
+            Array.prototype.forEach.call(sectionList.children, function (el, i) {
+              var o = el.querySelector('.order'); if (o) o.textContent = i + 1;
+            });
+          }
+        });
+      }
+    });
+  }
+
+  window.toggleSection = function (id, checked) {
+    post('/admin/api/sections/' + id + '/visible?visible=' + checked, {}).then(function (r) {
+      if (!r.ok) alert('저장에 실패했습니다.');
+    });
+  };
+
+  var menuList = document.getElementById('menuList');
+  if (menuList && window.Sortable) {
+    Sortable.create(menuList, {
+      handle: '.drag', animation: 180, ghostClass: 'dragging',
+      onEnd: function () {
+        var ids = Array.prototype.map.call(menuList.children, function (el) { return Number(el.dataset.id); });
+        post('/admin/api/menus/reorder', ids);
+      }
+    });
+  }
+
+  window.saveMenu = function (id, btn) {
+    var row = btn.closest('.builder-item');
+    var payload = {
+      label: row.querySelector('.menu-label').value,
+      url: row.querySelector('.menu-url').value,
+      visible: row.querySelector('.menu-visible').checked,
+      sortOrder: 1
+    };
+    post('/admin/api/menus/' + id, payload).then(function (r) {
+      if (r.ok) {
+        btn.textContent = '저장됨';
+        setTimeout(function () { btn.textContent = '저장'; }, 1500);
+      } else { alert('저장에 실패했습니다.'); }
+    });
+  };
+})();
+</script>
+</body>
+</html>

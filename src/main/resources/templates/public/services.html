@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/public-fragments :: head('제품·솔루션')}"></head>
+<body>
+
+<header th:replace="~{fragments/public-fragments :: header('SERVICES')}"></header>
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <div class="crumbs">HOME <i class="fa-solid fa-angle-right"></i> 제품·솔루션</div>
+            <h1 th:text="${currentCategory != null ? currentCategory.name : '제품 · 솔루션'}">제품·솔루션</h1>
+            <p th:text="${currentCategory != null ? currentCategory.description : '기업 보안과 IT 인프라를 위한 통합 카탈로그'}">소개</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="filter-tabs">
+                <a th:href="@{/services}" th:classappend="${currentCategory == null} ? 'active' : ''">전체</a>
+                <a th:each="c : ${categories}" th:href="@{/services(category=${c.slug})}"
+                   th:classappend="${currentCategory != null and currentCategory.id == c.id} ? 'active' : ''"
+                   th:text="${c.name} + ' (' + ${c.serviceCount} + ')'">카테고리</a>
+            </div>
+
+            <div class="grid grid-3" th:if="${!#lists.isEmpty(services)}">
+                <a th:each="s, st : ${services}" th:href="@{/services/{slug}(slug=${s.slug})}"
+                   class="tilt-card reveal" data-tilt="7" th:style="|transition-delay:${st.index * 45}ms|">
+                    <div class="service-thumb">
+                        <img th:if="${s.thumbnail != null and !s.thumbnail.isEmpty()}" th:src="${s.thumbnail}" th:alt="${s.title}">
+                        <i th:if="${s.thumbnail == null or s.thumbnail.isEmpty()}" class="fa-solid fa-cube" style="font-size:2.4rem;color:var(--primary)"></i>
+                    </div>
+                    <span class="category-badge" th:text="${s.categoryName} ?: '솔루션'">카테고리</span>
+                    <h3 th:text="${s.title}">제목</h3>
+                    <p th:text="${s.summary}">요약</p>
+                    <span class="card-link">자세히 보기 <i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(services)}" class="text-center" style="padding:60px 0;color:var(--muted)">
+                <i class="fa-solid fa-box-open" style="font-size:2.6rem;margin-bottom:14px;color:var(--line)"></i>
+                <p>등록된 항목이 없습니다.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/public-fragments :: footer}"></footer>
+<div th:replace="~{fragments/public-fragments :: scripts}"></div>
+</body>
+</html>
