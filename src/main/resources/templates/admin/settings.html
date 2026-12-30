@@ -84,6 +84,22 @@
             </div>
         </div>
 
+        <!-- 테마 기본값 -->
+        <div class="a-card" style="margin-top:22px">
+            <div class="a-card-head"><h2><i class="fa-solid fa-circle-half-stroke" style="color:#0ea5e9"></i> 화면 테마 기본값</h2></div>
+            <div class="a-card-body">
+                <div class="a-field">
+                    <label>방문자 첫 방문 시 기본 테마</label>
+                    <select class="a-select" name="theme.default">
+                        <option value="light" th:selected="${s['theme.default'] == null or s['theme.default'] == 'light'}">화이트 모드 (라이트)</option>
+                        <option value="dark" th:selected="${s['theme.default'] == 'dark'}">다크 모드</option>
+                        <option value="system" th:selected="${s['theme.default'] == 'system'}">사용자 OS 설정 따르기</option>
+                    </select>
+                    <div class="hint">방문자는 사이트 상단의 해/달 버튼으로 언제든 다크 ↔ 화이트 모드를 전환할 수 있으며, 선택은 브라우저에 저장됩니다.</div>
+                </div>
+            </div>
+        </div>
+
         <!-- 히어로 -->
         <div class="a-card" style="margin-top:22px">
             <div class="a-card-head"><h2><i class="fa-solid fa-star" style="color:#f59e0b"></i> 히어로(첫 화면) 문구</h2></div>

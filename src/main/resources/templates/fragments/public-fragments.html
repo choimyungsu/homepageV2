@@ -10,6 +10,18 @@
     <link rel="stylesheet" th:href="@{/css/site.css}">
     <style th:text="':root{--primary:' + ${primaryColor} + ';--accent:' + ${accentColor} + ';}'"></style>
     <link rel="icon" th:if="${site['brand.favicon'] != null and !site['brand.favicon'].isEmpty()}" th:href="${site['brand.favicon']}">
+    <script th:inline="javascript">
+        /* apply saved theme before first paint to avoid flash */
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var def = /*[[${site['theme.default'] ?: 'light'}]]*/ 'light';
+                var theme = saved || def;
+                if (!saved && def === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+                if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
 
@@ -22,6 +34,10 @@
         </a>
         <button id="navToggle" class="nav-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false">
             <i class="fa-solid fa-bars"></i>
+        </button>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="다크/라이트 모드 전환" title="다크/라이트 모드 전환">
+            <i class="fa-solid fa-moon"></i>
+            <i class="fa-solid fa-sun"></i>
         </button>
         <nav id="siteNav" class="site-nav" aria-label="주요 메뉴">
             <a th:each="m : ${nav}"
@@ -64,6 +80,9 @@
         <div class="bottom">
             <span th:text="${site['footer.copyright']}">© 2026</span>
             <span th:text="${site['footer.biz_info']}">사업자정보</span>
+            <a th:href="@{/admin/login}" class="footer-admin-link" aria-label="관리자 로그인">
+                <i class="fa-solid fa-lock"></i> 관리자 로그인
+            </a>
         </div>
     </div>
 </footer>

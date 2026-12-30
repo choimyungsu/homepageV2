@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050b18"/>
+      <stop offset="0.55" stop-color="#0b1e3f"/>
+      <stop offset="1" stop-color="#123063"/>
+    </linearGradient>
+    <radialGradient id="domeCore" cx="0.5" cy="0.42" r="0.62">
+      <stop offset="0" stop-color="#7dd3fc" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#38bdf8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0.02"/>
+    </radialGradient>
+    <linearGradient id="domeEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e0f2fe"/>
+      <stop offset="0.5" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bfdbfe"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#7dd3fc" stroke-opacity="0.12" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- background -->
+  <rect width="900" height="620" fill="url(#sky)"/>
+  <rect width="900" height="620" fill="url(#grid)"/>
+  <g opacity="0.5">
+    <circle cx="120" cy="90" r="2" fill="#7dd3fc"/>
+    <circle cx="250" cy="170" r="1.6" fill="#7dd3fc"/>
+    <circle cx="780" cy="110" r="2.2" fill="#7dd3fc"/>
+    <circle cx="700" cy="210" r="1.5" fill="#a5b4fc"/>
+    <circle cx="830" cy="330" r="1.8" fill="#7dd3fc"/>
+    <circle cx="60" cy="330" r="1.7" fill="#a5b4fc"/>
+  </g>
+
+  <!-- city skyline under dome -->
+  <g fill="#0e2a52" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.4">
+    <rect x="300" y="452" width="46" height="70"/>
+    <rect x="356" y="422" width="40" height="100"/>
+    <rect x="406" y="468" width="52" height="54"/>
+    <rect x="470" y="404" width="44" height="118"/>
+    <rect x="524" y="446" width="38" height="76"/>
+    <rect x="574" y="428" width="44" height="94"/>
+  </g>
+  <g fill="#7dd3fc" opacity="0.6">
+    <rect x="312" y="464" width="6" height="6"/><rect x="326" y="464" width="6" height="6"/>
+    <rect x="368" y="436" width="6" height="6"/><rect x="368" y="452" width="6" height="6"/>
+    <rect x="382" y="436" width="6" height="6"/>
+    <rect x="482" y="418" width="6" height="6"/><rect x="496" y="418" width="6" height="6"/>
+    <rect x="482" y="434" width="6" height="6"/><rect x="496" y="450" width="6" height="6"/>
+    <rect x="586" y="442" width="6" height="6"/><rect x="600" y="442" width="6" height="6"/>
+  </g>
+
+  <!-- dome shell -->
+  <path d="M150 500 A300 300 0 0 1 750 500 Z" fill="url(#domeCore)"/>
+  <path d="M150 500 A300 300 0 0 1 750 500 Z" fill="none" stroke="url(#domeEdge)" stroke-width="5" filter="url(#glow)"/>
+  <!-- dome lattice -->
+  <g fill="none" stroke="#7dd3fc" stroke-opacity="0.30" stroke-width="1.6">
+    <path d="M214 500 A244 244 0 0 1 686 500"/>
+    <path d="M280 500 A180 180 0 0 1 620 500"/>
+    <path d="M350 500 A112 112 0 0 1 550 500"/>
+    <path d="M450 200 V500"/>
+    <path d="M450 200 C 330 250 300 380 300 500"/>
+    <path d="M450 200 C 570 250 600 380 600 500"/>
+    <path d="M450 200 C 250 260 190 400 190 500"/>
+    <path d="M450 200 C 650 260 710 400 710 500"/>
+  </g>
+
+  <!-- base line -->
+  <path d="M110 500 H790" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2"/>
+
+  <!-- shield emblem in the center of dome -->
+  <g transform="translate(450 372)" filter="url(#glow)">
+    <path d="M0 -74 L58 -50 V8 C58 48 30 78 0 90 C-30 78 -58 48 -58 8 V-50 Z"
+          fill="#0b1e3f" fill-opacity="0.72" stroke="url(#shield)" stroke-width="4"/>
+    <path d="M-26 4 L-6 26 L30 -18" fill="none" stroke="#e0f2fe" stroke-width="8"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- attacks blocked: arrows bouncing off the dome -->
+  <g stroke="#f87171" stroke-width="4" stroke-linecap="round" fill="none" filter="url(#glow)">
+    <path d="M70 210 L168 300"/>
+    <path d="M830 190 L744 286"/>
+    <path d="M160 110 L250 236"/>
+    <path d="M740 96 L650 224"/>
+    <path d="M450 40 L450 152"/>
+  </g>
+  <g fill="#fca5a5">
+    <path d="M168 300 l-22 -6 l14 -18 z"/>
+    <path d="M744 286 l22 -7 l-12 -18 z"/>
+    <path d="M250 236 l-20 -10 l16 -15 z"/>
+    <path d="M650 224 l20 -11 l-16 -14 z"/>
+    <path d="M450 152 l-9 -18 h18 z"/>
+  </g>
+
+  <!-- impact sparks -->
+  <g fill="#fde68a" opacity="0.9">
+    <circle cx="172" cy="304" r="4"/>
+    <circle cx="748" cy="292" r="4"/>
+    <circle cx="254" cy="240" r="3.5"/>
+    <circle cx="654" cy="228" r="3.5"/>
+    <circle cx="450" cy="156" r="3.5"/>
+  </g>
+
+  <!-- labels -->
+  <g font-family="Arial, Helvetica, sans-serif" fill="#e0f2fe">
+    <text x="58" y="90" font-size="17" font-weight="700" letter-spacing="1.5">CYBER DOME</text>
+    <text x="58" y="114" font-size="13" fill="#93c5fd">ALL ATTACKS BLOCKED</text>
+    <text x="58" y="136" font-size="12" fill="#7dd3fc">DDoS · Ransomware · Malware · Intrusion</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#bbf7d0">
+    <text x="640" y="566" font-size="15" font-weight="700">SAFE ZONE</text>
+  </g>
+</svg>

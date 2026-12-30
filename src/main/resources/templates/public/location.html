@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/public-fragments :: head('오시는 길')}"></head>
+<body>
+
+<header th:replace="~{fragments/public-fragments :: header('ABOUT')}"></header>
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <div class="crumbs">HOME <i class="fa-solid fa-angle-right"></i> 회사소개 <i class="fa-solid fa-angle-right"></i> 오시는 길</div>
+            <h1>오시는 길</h1>
+            <p th:text="${site['company.address']}">주소</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="grid grid-3 reveal">
+                <div class="tilt-card" data-tilt="5">
+                    <div class="icon-box float"><i class="fa-solid fa-location-dot"></i></div>
+                    <h3>주소</h3>
+                    <p th:text="${site['company.address']}">주소</p>
+                </div>
+                <div class="tilt-card" data-tilt="5">
+                    <div class="icon-box heartbeat"><i class="fa-solid fa-phone"></i></div>
+                    <h3>연락처</h3>
+                    <p th:text="${site['company.tel']}">전화</p>
+                </div>
+                <div class="tilt-card" data-tilt="5">
+                    <div class="icon-box spin"><i class="fa-solid fa-train-subway"></i></div>
+                    <h3>교통편</h3>
+                    <p th:text="${site['company.transport']}">교통편</p>
+                </div>
+            </div>
+
+            <div class="form-card reveal" style="margin-top:34px;text-align:center">
+                <h3 style="margin-bottom:8px">방문을 환영합니다</h3>
+                <p style="color:var(--muted);margin:0 0 6px" th:text="${site['company.hours']}">운영시간</p>
+                <p style="color:var(--muted);margin:0 0 20px" th:text="${site['company.email']}">이메일</p>
+                <a th:href="@{/inquiry/new}" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> 문의하기</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/public-fragments :: footer}"></footer>
+<div th:replace="~{fragments/public-fragments :: scripts}"></div>
+</body>
+</html>
