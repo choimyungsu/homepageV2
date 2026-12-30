@@ -8,6 +8,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import java.util.*;
 
@@ -31,6 +36,7 @@ public class AdminController {
     private final VisitStatMapper visitStatMapper;
     private final FileService fileService;
     private final AdminUserService adminUserService;
+    private final BrochurePdfService brochurePdfService;
 
     @GetMapping
     public String dashboard(Model model) {
@@ -500,10 +506,27 @@ public class AdminController {
     public String pdf(Model model) {
         siteService.applyCommon(model);
         model.addAttribute("adminMenu", "pdf");
+
         PdfSetting s = pdfSettingMapper.find();
-        if (s == null) s = new PdfSetting();
+        if (s == null) {
+            s = new PdfSetting();
+            s.setCoverTitle("기업 소개서");
+            s.setPrimaryColor("#1d4ed8");
+            s.setAccentColor("#38bdf8");
+            s.setCoverSubtitle("");
+            s.setFooterText("");
+        }
         model.addAttribute("pdf", s);
-        model.addAttribute("services", serviceMapper.findForPdf());
+
+        Set<String> sections = brochurePdfService.savedSections();
+        model.addAttribute("sections", sections);
+        model.addAttribute("sectionOptions", BrochurePdfService.ALL_SECTIONS);
+        model.addAttribute("sectionLabels", BrochurePdfService.SECTION_LABELS);
+
+        Set<Long> savedIds = brochurePdfService.savedServiceIds();
+        model.addAttribute("savedServiceIds", savedIds);
+        model.addAttribute("services", serviceMapper.findAllVisible());
+        model.addAttribute("contents", brochureContents());
         return "admin/pdf-settings";
     }
 
@@ -514,6 +537,8 @@ public class AdminController {
                           @RequestParam(required = false) String primaryColor,
                           @RequestParam(required = false) String accentColor,
                           @RequestParam(required = false) String footerText,
+                          @RequestParam(required = false) List<String> sections,
+                          @RequestParam(required = false) List<Long> serviceIds,
                           @RequestParam(defaultValue = "false") boolean includeGreeting,
                           @RequestParam(defaultValue = "false") boolean includeHistory,
                           @RequestParam(defaultValue = "false") boolean includeServices,
@@ -523,15 +548,74 @@ public class AdminController {
         s.setCoverTitle(coverTitle);
         s.setCoverSubtitle(coverSubtitle);
         s.setCoverImage(coverImage);
-        s.setPrimaryColor(primaryColor == null ? "#1d4ed8" : primaryColor);
-        s.setAccentColor(accentColor == null ? "#38bdf8" : accentColor);
+        s.setPrimaryColor(primaryColor == null || primaryColor.isBlank() ? "#1d4ed8" : primaryColor);
+        s.setAccentColor(accentColor == null || accentColor.isBlank() ? "#38bdf8" : accentColor);
         s.setFooterText(footerText);
         s.setIncludeGreeting(includeGreeting);
         s.setIncludeHistory(includeHistory);
         s.setIncludeServices(includeServices);
         s.setIncludeContact(includeContact);
         pdfSettingMapper.upsert(s);
+
+        // section selection (the admin picks which website content goes into the brochure)
+        brochurePdfService.saveSections(sections == null ? List.of() : sections);
+        brochurePdfService.saveServiceIds(serviceIds == null ? List.of() : serviceIds);
         return "redirect:/admin/pdf?saved=true";
+    }
+
+    /** HTML preview — exact A4 landscape page, shown in the admin iframe. */
+    @GetMapping(value = "/pdf/preview", produces = "text/html;charset=UTF-8")
+    @ResponseBody
+    public String pdfPreview(@RequestParam(required = false) Set<String> sections,
+                             @RequestParam(required = false) List<Long> serviceIds) {
+        return brochurePdfService.renderHtml(
+                sections == null ? brochurePdfService.savedSections() : sections,
+                serviceIds == null ? new ArrayList<>(brochurePdfService.savedServiceIds()) : serviceIds,
+                true, Map.of());
+    }
+
+    /** PDF download from the current preview selection (same markup/size as preview). */
+    @GetMapping("/pdf/download")
+    public ResponseEntity<byte[]> pdfDownload(@RequestParam(required = false) Set<String> sections,
+                                              @RequestParam(required = false) List<Long> serviceIds) {
+        byte[] pdf = brochurePdfService.generate(
+                sections == null ? brochurePdfService.savedSections() : sections,
+                serviceIds == null ? new ArrayList<>(brochurePdfService.savedServiceIds()) : serviceIds,
+                Map.of(), false);
+        return pdfResponse(pdf);
+    }
+
+    private ResponseEntity<byte[]> pdfResponse(byte[] pdf) {
+        String filename;
+        try {
+            filename = URLEncoder.encode("회사소개서.pdf", StandardCharsets.UTF_8).replace("+", "%20");
+        } catch (Exception e) {
+            filename = "brochure.pdf";
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + filename)
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(pdf);
+    }
+
+    /** Tells the admin what website content exists for each PDF section. */
+    private Map<String, String> brochureContents() {
+        Map<String, String> c = new LinkedHashMap<>();
+        c.put("cover", "회사명 · 주소 · 전화 · 이메일");
+        c.put("greeting", siteService.settings().getOrDefault("company.greeting_title", ""));
+        c.put("stats", "홈 ABOUT 블록 통계 — " + siteService.settings().getOrDefault("company.vision", ""));
+        c.put("cyber", "사이버돔 일러스트 + 보안 설명");
+        try {
+            c.put("history", historyMapper.findAll().size() + "개 연혁 항목");
+        } catch (Exception e) { c.put("history", ""); }
+        c.put("services", serviceMapper.findAllVisible().size() + "개 제품·솔루션");
+        c.put("partners", "홈 MARQUEE 블록 파트너 목록");
+        try {
+            c.put("blog", blogPostMapper.countVisible() + "개 블로그 글");
+        } catch (Exception e) { c.put("blog", ""); }
+        c.put("contact", "주소 · 전화 · 이메일 · 운영시간 · 오시는 길");
+        return c;
     }
 
     /* ------------------------------------------------ account */
